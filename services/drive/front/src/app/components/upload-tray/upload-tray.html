@@ -1,0 +1,115 @@
+@if (uploads.trayOpen()) {
+  <div class="tray" role="region" aria-label="Uploads" [class.collapsed]="uploads.trayCollapsed()">
+    <div class="tray-head">
+      <i class="bi bi-cloud-arrow-up primary-color"></i>
+      <strong class="grow">{{ title() }}</strong>
+      <p-button
+        variant="text"
+        severity="secondary"
+        size="small"
+        [icon]="uploads.trayCollapsed() ? 'bi bi-chevron-up' : 'bi bi-chevron-down'"
+        [ariaLabel]="uploads.trayCollapsed() ? 'Expand' : 'Minimize'"
+        (onClick)="uploads.trayCollapsed.set(!uploads.trayCollapsed())"
+      />
+      <p-button
+        variant="text"
+        severity="secondary"
+        size="small"
+        icon="bi bi-x-lg"
+        ariaLabel="Close"
+        pTooltip="Close"
+        (onClick)="uploads.closeTray()"
+      />
+    </div>
+    @if (!uploads.trayCollapsed()) {
+      <div class="tray-sum" aria-live="polite">
+        <span>{{ summary() }}</span><span class="grow"></span>
+        @if (uploads.active().length > 0) {
+          <button type="button" class="link-btn" (click)="uploads.cancelAll()">Cancel all</button>
+        }
+      </div>
+      <div class="tray-list">
+        @for (e of entries(); track e.id) {
+          <div
+            class="up"
+            [class.done]="e.phase === 'done'"
+            [class.fail]="e.phase === 'failed' || e.phase === 'cancelled'"
+          >
+            <app-file-icon [extension]="e.extension" />
+            <span class="nm" [title]="e.name">{{ e.name }}</span>
+            <span class="act">
+              @switch (e.phase) {
+                @case ('done') {
+                  <a
+                    [routerLink]="folderLink(e)"
+                    [attr.aria-label]="'Show ' + e.name + ' in its folder'"
+                    pTooltip="Show in folder"
+                    ><i class="bi bi-folder2-open"></i
+                  ></a>
+                }
+                @case ('uploading') {
+                  <button
+                    type="button"
+                    class="link-btn"
+                    [attr.aria-label]="'Cancel ' + e.name"
+                    (click)="uploads.cancel(e.id)"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                }
+                @case ('queued') {
+                  <button
+                    type="button"
+                    class="link-btn"
+                    [attr.aria-label]="'Cancel ' + e.name"
+                    (click)="uploads.cancel(e.id)"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                }
+              }
+            </span>
+            @if (e.phase === 'uploading') {
+              <div class="progress"><span [style.width.%]="percent(e)"></span></div>
+            }
+            <div class="st">
+              @switch (e.phase) {
+                @case ('queued') {
+                  <i class="bi bi-hourglass"></i>Waiting…
+                }
+                @case ('uploading') {
+                  {{ progressText(e) }}
+                }
+                @case ('conflict') {
+                  <i class="bi bi-question-circle"></i>A file with this name is already there
+                }
+                @case ('done') {
+                  <i class="bi bi-check-circle-fill"></i
+                  >{{
+                    e.message ||
+                      'Uploaded to
+        ' + e.folderName
+                  }}
+                }
+                @case ('skipped') {
+                  <i class="bi bi-skip-forward"></i>{{ e.message }}
+                }
+                @case ('cancelled') {
+                  <i class="bi bi-x-circle"></i>Cancelled
+                }
+                @case ('failed') {
+                  <i class="bi bi-exclamation-circle"></i>{{ e.message }}
+                  @if (!e.message.startsWith('Blocked') && !e.message.startsWith('Larger')) {
+                    <button type="button" class="link-btn retry" (click)="uploads.retry(e.id)">
+                      Retry
+                    </button>
+                  }
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

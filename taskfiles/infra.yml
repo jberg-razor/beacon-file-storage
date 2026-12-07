@@ -1,0 +1,42 @@
+version: "3"
+
+vars:
+  COMPOSE: docker compose -f infra/docker-compose.yml -p beaconai-drive
+  AI_MODEL: gemma4:e2b
+
+tasks:
+  ollama:addr:
+    desc: Echo where Ollama answers (host.docker.internal or localhost), or nothing when it is not running
+    silent: true
+    cmd: >-
+      curl -sf -m 1 http://host.docker.internal:11434/api/version >/dev/null 2>&1 && echo host.docker.internal
+      || { curl -sf -m 1 http://localhost:11434/api/version >/dev/null 2>&1 && echo localhost; }
+      || true
+
+  start:
+    dir: "{{.ROOT_DIR}}"
+    desc: Start Postgres (:5433), and Ollama (:11434) unless one already answers
+    vars:
+      OLLAMA_PROFILE:
+        sh: '[ -n "$({{.TASK_CMD}} infra:ollama:addr)" ] || echo "--profile ollama"'
+    cmds:
+      - "{{.COMPOSE}} {{.OLLAMA_PROFILE}} up -d --wait"
+
+  stop:
+    dir: "{{.ROOT_DIR}}"
+    desc: Stop the infrastructure containers (data volumes are kept)
+    cmd: "{{.COMPOSE}} --profile ollama stop"
+
+  down:
+    dir: "{{.ROOT_DIR}}"
+    desc: Remove the infrastructure containers and the Postgres volume (the Ollama model volume is kept)
+    prompt: This deletes the local Drive database. Continue?
+    cmd: "{{.COMPOSE}} --profile ollama down --volumes"
+
+  ollama:pull:
+    dir: "{{.ROOT_DIR}}"
+    desc: Pull Ask Beacon's model ({{.AI_MODEL}}) into whichever Ollama is running
+    cmd: >-
+      curl -sf -m 1 http://localhost:11434/api/version >/dev/null
+      && curl -sS http://localhost:11434/api/pull -d '{"model":"{{.AI_MODEL}}","stream":false}'
+      || {{.COMPOSE}} exec ollama ollama pull {{.AI_MODEL}}

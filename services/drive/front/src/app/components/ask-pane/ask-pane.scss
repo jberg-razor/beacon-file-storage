@@ -1,0 +1,361 @@
+// RazorX2 Proprietary. ©2026 RazorX2. Use and disclosure are subject to the RazorX2 Master Software
+// License Agreement, with all rights reserved except as expressly granted therein. See LICENSE.
+
+:host {
+  width: 420px;
+  flex: none;
+  border-left: 1px solid var(--p-content-border-color);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--p-content-background);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--p-content-border-color);
+  min-height: 50px;
+
+  h2 {
+    font-size: 15px;
+    color: var(--app-text-strong);
+    min-width: 0;
+
+    > span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .scope {
+    color: var(--app-title-color);
+  }
+}
+
+.beacon-av {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--app-callout);
+  border: 1px solid var(--app-emphasis);
+
+  img {
+    width: 18px;
+    height: 18px;
+  }
+
+  &.lg {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+
+    img {
+      width: 28px;
+      height: 28px;
+    }
+  }
+}
+
+:host-context(.app-dark) .beacon-av img {
+  filter: invert(1) hue-rotate(180deg) brightness(1.4);
+}
+
+.chat-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 14px 14px 8px;
+}
+
+.intro {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px 8px;
+
+  p {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.msg {
+  font-size: 14px;
+  line-height: 1.55;
+
+  &.user {
+    align-self: flex-end;
+    max-width: 85%;
+    background: var(--app-user-bubble);
+    color: var(--app-text-strong);
+    padding: 8px 14px;
+    border-radius: 14px 14px 4px 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &.bot {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+
+  .body {
+    min-width: 0;
+  }
+
+  .who {
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 2px;
+    min-height: 22px;
+
+    strong {
+      color: var(--app-title-color);
+      font-weight: 600;
+    }
+  }
+}
+
+.text ::ng-deep a.cn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 2px;
+  text-decoration: none;
+  background: var(--app-emphasis);
+  color: var(--app-primary-strong);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--p-primary-color);
+    color: #ffffff;
+  }
+}
+
+.caret-blink ::ng-deep > :last-child::after {
+  content: '▍';
+  color: var(--p-primary-color);
+  animation: blink 1s infinite;
+  margin-left: 1px;
+}
+
+.thinking {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--p-text-muted-color);
+  font-size: 13px;
+}
+
+.dots span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--p-primary-color);
+  margin-right: 3px;
+  animation: blink 1s infinite;
+
+  &:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.error-note {
+  margin-top: 6px;
+  color: var(--app-error-color);
+  background: var(--app-error-soft);
+}
+
+.srcs {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.src {
+  display: grid;
+  grid-template-columns: 18px 18px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 8px;
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    border-color: var(--p-primary-color);
+    background: var(--p-highlight-background);
+  }
+
+  .n {
+    font-weight: 700;
+    color: var(--app-primary-strong);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .t {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.followups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+
+  button {
+    border: 1px solid var(--app-border-strong);
+    background: var(--p-content-background);
+    border-radius: 999px;
+    padding: 3px 11px;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: var(--p-text-color);
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+
+    &:hover {
+      border-color: var(--p-primary-color);
+      color: var(--app-primary-strong);
+      background: var(--p-highlight-background);
+    }
+  }
+}
+
+.convo-foot {
+  padding: 8px 12px 12px;
+}
+
+.composer {
+  border: 1px solid var(--app-border-strong);
+  border-radius: 14px;
+  background: var(--p-content-background);
+  padding: 8px 8px 8px 12px;
+  box-shadow: var(--app-shadow-sm);
+
+  &:focus-within {
+    border-color: var(--p-primary-color);
+  }
+
+  textarea {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: none;
+    resize: none;
+    font-size: 14px;
+    line-height: 1.45;
+    padding: 2px 0;
+    max-height: 140px;
+  }
+
+  .crow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ctxs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+}
+
+.ctx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 230px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: var(--app-callout);
+  border: 1px solid var(--app-emphasis);
+  color: var(--app-primary-strong);
+  white-space: nowrap;
+
+  .t {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.send {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 0;
+  background: var(--app-btn-bg);
+  color: #ffffff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+
+  &:hover:not(:disabled) {
+    background: var(--app-btn-hover-bg);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.ai-note {
+  font-size: 11.5px;
+  color: var(--p-text-muted-color);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}

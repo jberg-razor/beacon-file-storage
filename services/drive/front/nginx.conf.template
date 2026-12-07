@@ -1,0 +1,99 @@
+# Drive front: serves the Angular SPA and proxies /api and /docs to the Drive server. HTTP only;
+# the edge in front of it (ingress, Route or reverse proxy) terminates TLS.
+#
+# ${NGINX_BACKEND_URL}, ${NGINX_CLIENT_MAX_BODY_SIZE} and ${NGINX_RESOLVER} are substituted at
+# container start (see the Dockerfile CMD). nginx's resolver ignores /etc/resolv.conf search
+# domains, so give the backend an FQDN in Kubernetes.
+
+map $http_x_forwarded_proto $fwd_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    # 8080: the image runs as a non-root UID, which cannot bind ports below 1024.
+    listen 8080;
+    listen [::]:8080;
+    server_name _;
+
+    # Matches BAI_DRIVE_MAX_UPLOAD_BYTES on the server, so nginx is never the tighter limit.
+    client_max_body_size ${NGINX_CLIENT_MAX_BODY_SIZE};
+
+    resolver ${NGINX_RESOLVER} valid=10s;
+    set $backend ${NGINX_BACKEND_URL};
+
+    proxy_connect_timeout 5s;
+
+    # add_header is not inherited by a location that sets its own, so the static locations
+    # below repeat these. The API sends nosniff too; hiding its copy avoids a duplicate header.
+    proxy_hide_header X-Content-Type-Options;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Uploads stream straight through: buffering a 500 MB body to nginx's disk first doubles
+    # the I/O and delays the upload tray's progress until the whole file has arrived.
+    location = /api/v1/drive/items/files {
+        proxy_pass $backend;
+        proxy_request_buffering off;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $fwd_proto;
+    }
+
+    # Ask Beacon streams Server-Sent Events; buffering would hold the answer until it is complete.
+    location = /api/v1/drive/ask {
+        proxy_pass $backend;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 600s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $fwd_proto;
+    }
+
+    location /api/ {
+        proxy_pass $backend;
+        proxy_read_timeout 300s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $fwd_proto;
+    }
+
+    location /docs {
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $fwd_proto;
+    }
+
+    # Content-hashed build output (outputHashing: all). =404, not the index.html fallback, so a
+    # missing bundle never caches HTML as JS.
+    location ~ "^/(?:(?:main|polyfills|styles|chunk)-[A-Z0-9]{8}\.(?:js|css)|media/.+)$" {
+        root /usr/share/nginx/html;
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=604800, immutable";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "same-origin" always;
+    }
+
+    # The SPA. index.html and the unhashed public/ assets revalidate after an upgrade.
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "same-origin" always;
+    }
+}

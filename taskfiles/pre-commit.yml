@@ -1,0 +1,16 @@
+version: "3"
+
+tasks:
+  run:
+    dir: "{{.ROOT_DIR}}/{{.COMPONENT_DIR | default .COMPONENT}}"
+    desc: Run the pre-commit checks for the Component
+    cmds:
+      - npm install --no-save --no-fund --no-audit
+      - npm run generate
+      - npm run lint:fix
+      - npm run format
+      - npm run build:only
+      - npm run test
+    requires:
+      vars:
+        - COMPONENT

@@ -1,0 +1,120 @@
+@if (item()?.marking; as marking) {
+  <div class="class-banner" role="note">{{ marking }}</div>
+}
+<div class="ed-head">
+  <p-button
+    variant="text"
+    severity="secondary"
+    icon="bi bi-arrow-left"
+    ariaLabel="Close the editor"
+    pTooltip="Close the editor"
+    (onClick)="close()"
+  />
+  @if (item(); as it) {
+    <app-file-icon [extension]="it.extension" [size]="26" />
+    <div class="ed-title">
+      <div class="nm">
+        {{ it.name }}
+        @if (it.marking) {
+          <span class="badge cui">{{ it.marking }}</span>
+        }
+      </div>
+      <div class="where">
+        <a [routerLink]="parentLink()"><i class="bi bi-folder2"></i>{{ path() }}</a>
+        <span class="save-status" [class.dirty]="dirty()" aria-live="polite">
+          <i class="bi" [class.bi-cloud-check]="!dirty()" [class.bi-pencil]="dirty()"></i
+          >{{ status() }}
+        </span>
+        <span>Version {{ it.version }}</span>
+      </div>
+    </div>
+  }
+  <span class="grow"></span>
+  @if (isMarkdown()) {
+    <div class="modes" role="radiogroup" aria-label="Layout">
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="layout() === 'edit'"
+        (click)="layout.set('edit')"
+      >
+        <i class="bi bi-pencil"></i>Edit
+      </button>
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="layout() === 'split'"
+        (click)="layout.set('split')"
+      >
+        <i class="bi bi-layout-split"></i>Split
+      </button>
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="layout() === 'preview'"
+        (click)="layout.set('preview')"
+      >
+        <i class="bi bi-eye"></i>Preview
+      </button>
+    </div>
+  }
+  <p-button icon="bi bi-floppy" label="Save" [disabled]="saving() || !dirty()" (onClick)="save()" />
+</div>
+
+<div class="ed-body">
+  @if (loadError(); as error) {
+    <div class="empty">
+      <i class="bi bi-exclamation-circle"></i>
+      <div>
+        <strong>{{ error }}</strong>
+      </div>
+      <a routerLink="/my-drive">Go to My Drive</a>
+    </div>
+  } @else if (item()) {
+    @if (layout() !== 'preview') {
+      <textarea
+        class="source"
+        spellcheck="true"
+        aria-label="Document text"
+        [ngModel]="text()"
+        (ngModelChange)="text.set($event)"
+        (keydown.tab)="onTab($event)"
+      ></textarea>
+    }
+    @if (isMarkdown() && layout() !== 'edit') {
+      <div class="canvas">
+        <article class="page markdown-body" [innerHTML]="preview()"></article>
+      </div>
+    }
+  }
+</div>
+
+<p-dialog
+  header="Someone saved a newer version"
+  [visible]="conflictOpen()"
+  [modal]="true"
+  [resizable]="false"
+  [draggable]="false"
+  [style]="{ width: '480px' }"
+  (visibleChange)="conflictOpen.set($event)"
+>
+  <p>
+    This document changed after you opened it. You can keep your text, saved on top of theirs, or
+    load their version and lose your changes. Either way, every version stays in history.
+  </p>
+  <ng-template #footer>
+    <p-button
+      label="Cancel"
+      variant="text"
+      severity="secondary"
+      (onClick)="conflictOpen.set(false)"
+    />
+    <p-button
+      label="Load their version"
+      variant="outlined"
+      severity="secondary"
+      (onClick)="loadTheirs()"
+    />
+    <p-button label="Save mine" (onClick)="saveMineAnyway()" />
+  </ng-template>
+</p-dialog>

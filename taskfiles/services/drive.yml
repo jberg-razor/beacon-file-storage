@@ -1,0 +1,48 @@
+version: "3"
+
+includes:
+  server: ./drive/server.yml
+  front: ./drive/front.yml
+
+tasks:
+  init:
+    desc: Init Drive
+    cmds:
+      - task: server:init
+      - task: front:init
+
+  build:
+    desc: Builds Drive
+    cmds:
+      - task: server:build
+      - task: front:build
+
+  clean:
+    desc: Clean build artifacts for Drive
+    cmds:
+      - task: server:clean
+      - task: front:clean
+
+  test:
+    desc: Run unit tests on all Drive projects
+    cmds:
+      - task: server:test
+      - task: front:test
+
+  pre-commit:
+    desc: Run pre-commit checks for all Drive projects
+    cmds:
+      - task: server:pre-commit
+      - task: front:pre-commit
+
+  format:
+    desc: Format all Drive projects
+    cmds:
+      - task: server:format
+      - task: front:format
+
+  docker:build:
+    desc: Build the Drive server and front images
+    cmds:
+      - task: server:docker:build
+      - task: front:docker:build

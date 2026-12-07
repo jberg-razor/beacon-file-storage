@@ -1,0 +1,91 @@
+version: "3"
+
+includes:
+  pre-commit:
+    taskfile: ../../pre-commit.yml
+    internal: true
+
+tasks:
+  init:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Init Server (npm install, and a .env from .env.example when there is none)
+    cmds:
+      - npm install --no-save --no-fund --no-audit
+      - task: dotenv:create
+
+  dotenv:create:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Write the Server's .env from .env.example, unless one exists
+    status:
+      - test -f .env
+    cmd: cp .env.example .env
+
+  migrate:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Run pending Postgres migrations (the server also runs them at startup)
+    cmd: npm run cli -- migrate
+
+  purge-expired:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Permanently delete Recycle Bin entries past BAI_DRIVE_RECYCLE_RETENTION_DAYS
+    cmd: npm run cli -- purge-expired
+
+  start:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Start Server on :3100 with reload (needs `task infra:start`)
+    cmd: npm run start
+
+  generate:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Generate TSOA spec + routes (writes services/drive/server/dist/swagger.json)
+    sources:
+      - src/controllers/**/*.ts
+      - src/dto/**/*.ts
+      - tsoa.json
+    generates:
+      - dist/swagger.json
+      - dist/routes.ts
+    cmd: npm run generate
+
+  build:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Build Server
+    run: once
+    method: timestamp
+    sources:
+      - src/**/*.ts
+      - tsconfig.json
+      - tsoa.json
+    generates:
+      - dist/**/*
+    cmd: npm run build
+
+  clean:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Clean Server build artifacts
+    cmd: npm run clean
+
+  test:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Test Server
+    cmd: npm test
+
+  pre-commit:
+    desc: Run pre-commit checks for the Server
+    cmds:
+      - task: pre-commit:run
+        vars:
+          COMPONENT: server
+          COMPONENT_DIR: services/drive/server
+
+  format:
+    dir: "{{.ROOT_DIR}}/services/drive/server"
+    desc: Format Server code
+    cmds:
+      - npm run lint:fix
+      - npm run format
+
+  docker:build:
+    dir: "{{.ROOT_DIR}}"
+    desc: Build the Server Docker image locally as beaconai-drive-server:local
+    cmd: docker build -f services/drive/server/Dockerfile -t beaconai-drive-server:local .

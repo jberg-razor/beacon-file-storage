@@ -1,0 +1,86 @@
+<p-dialog
+  header="Replace or skip files"
+  [visible]="visible()"
+  [modal]="true"
+  [resizable]="false"
+  [draggable]="false"
+  [closeOnEscape]="true"
+  [style]="{ width: '640px' }"
+  (visibleChange)="$event || dismissed()"
+>
+  @if (entry(); as e) {
+    <div class="lead">
+      Uploading {{ plural(batchSize(), 'item') }} to <strong>{{ e.folderName }}</strong>
+    </div>
+    <div class="muted">
+      The destination already has a file named <strong class="fname">“{{ e.name }}”</strong>
+    </div>
+    <div class="compare">
+      <div>
+        <div class="h">In {{ e.folderName }}</div>
+        <div class="row">
+          <app-file-icon [extension]="e.extension" />
+          @if (existing(); as ex) {
+            <span>Version {{ ex.version }} · {{ formatSize(ex.sizeBytes) }}</span>
+          } @else {
+            <span class="muted">Existing file</span>
+          }
+        </div>
+        @if (existing(); as ex) {
+          <div class="muted small">
+            Modified {{ formatDate(ex.modifiedAt) }} by {{ ex.modifiedBy.displayName }}
+          </div>
+        }
+      </div>
+      <div>
+        <div class="h">Uploading</div>
+        <div class="row">
+          <app-file-icon [extension]="e.extension" /><span>{{ formatSize(e.total) }}</span>
+        </div>
+        <div class="muted small">Modified {{ localModified(e.file) }} on your PC</div>
+      </div>
+    </div>
+
+    <button type="button" class="choice" (click)="choose('replace')">
+      <i class="bi bi-arrow-repeat"></i>
+      <div>
+        <div class="t">Replace the file in the destination</div>
+        <div class="muted small">
+          Yours becomes the newest version. The current version stays in version history, so nothing
+          is lost.
+        </div>
+      </div>
+    </button>
+    <button type="button" class="choice" (click)="choose('keepBoth')">
+      <i class="bi bi-files"></i>
+      <div>
+        <div class="t">Keep both files</div>
+        <div class="muted small">Yours is uploaded as “{{ keepBothName() }}”.</div>
+      </div>
+    </button>
+    <button type="button" class="choice" (click)="choose('skip')">
+      <i class="bi bi-skip-forward"></i>
+      <div>
+        <div class="t">Skip this file</div>
+        <div class="muted small">Leave the file in {{ e.folderName }} as it is.</div>
+      </div>
+    </button>
+
+    @if (batchSize() > 1) {
+      <div class="for-all">
+        <p-checkbox
+          inputId="conflict-all"
+          [binary]="true"
+          [ngModel]="forAll()"
+          (ngModelChange)="forAll.set($event)"
+        />
+        <label for="conflict-all">
+          Do this for all conflicts in this upload
+          @if (remaining() > 1) {
+            <span class="muted">({{ remaining() }} so far)</span>
+          }
+        </label>
+      </div>
+    }
+  }
+</p-dialog>

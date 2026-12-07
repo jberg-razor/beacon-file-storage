@@ -1,0 +1,74 @@
+// RazorX2 Proprietary. ©2026 RazorX2. Use and disclosure are subject to the RazorX2 Master Software
+// License Agreement, with all rights reserved except as expressly granted therein. See LICENSE.
+
+.lead {
+  margin-bottom: 4px;
+}
+
+.fname {
+  color: var(--p-text-color);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0 14px;
+
+  > div {
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12.5px;
+    display: grid;
+    gap: 4px;
+  }
+
+  .h {
+    font-weight: 600;
+    color: var(--p-text-muted-color);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
+.choice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--p-content-border-color);
+  cursor: pointer;
+  margin-bottom: 8px;
+  background: var(--p-content-background);
+  width: 100%;
+  text-align: left;
+  color: var(--p-text-color);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--p-primary-color);
+    background: var(--p-highlight-background);
+  }
+
+  > i {
+    font-size: 20px;
+    color: var(--p-primary-color);
+    margin-top: 2px;
+  }
+
+  .t {
+    font-weight: 600;
+    color: var(--app-text-strong);
+  }
+}
+
+.for-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+}

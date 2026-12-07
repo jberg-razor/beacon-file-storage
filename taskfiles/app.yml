@@ -1,0 +1,20 @@
+version: "3"
+
+vars:
+  COMPOSE: docker compose -f infra/docker-compose-app.yml
+
+tasks:
+  up:
+    dir: "{{.ROOT_DIR}}"
+    desc: Build and start the whole stack in containers (Postgres, server, front) at http://localhost:8090
+    cmd: "{{.COMPOSE}} up -d --build --wait"
+
+  down:
+    dir: "{{.ROOT_DIR}}"
+    desc: Stop and remove the containerized stack (the database and file volumes are kept)
+    cmd: "{{.COMPOSE}} down"
+
+  logs:
+    dir: "{{.ROOT_DIR}}"
+    desc: Follow the containerized stack's logs
+    cmd: "{{.COMPOSE}} logs -f"

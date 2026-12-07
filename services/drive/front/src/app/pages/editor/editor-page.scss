@@ -1,0 +1,152 @@
+// RazorX2 Proprietary. ©2026 RazorX2. Use and disclosure are subject to the RazorX2 Master Software
+// License Agreement, with all rights reserved except as expressly granted therein. See LICENSE.
+
+// A full-window view: the sidebar gives way to a "back to the folder" header (Nextcloud pattern).
+:host {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ed-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--p-content-border-color);
+  background: var(--sidebar-ground);
+}
+
+.ed-title {
+  display: grid;
+  line-height: 1.3;
+  min-width: 0;
+
+  .nm {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--app-text-strong);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+}
+
+.where {
+  font-size: 12px;
+  color: var(--p-text-muted-color);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    gap: 5px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.save-status {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+
+  &.dirty {
+    color: var(--app-warning-color);
+  }
+}
+
+.modes {
+  display: inline-flex;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+
+  button {
+    border: 0;
+    background: none;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    color: var(--p-text-muted-color);
+    cursor: pointer;
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+
+    & + button {
+      border-left: 1px solid var(--p-content-border-color);
+    }
+
+    &[aria-checked='true'] {
+      background: var(--app-selected);
+      color: var(--app-primary-strong);
+      font-weight: 500;
+    }
+  }
+}
+
+.ed-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.source {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-right: 1px solid var(--p-content-border-color);
+  resize: none;
+  outline: none;
+  padding: 24px 28px;
+  background: var(--p-content-background);
+  font:
+    14px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+
+.canvas {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--p-content-hover-background);
+  padding: 24px 16px 60px;
+}
+
+.page {
+  max-width: 816px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #1b1b1b;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  padding: 56px 72px;
+  min-height: 100%;
+  font-size: 15px;
+
+  ::ng-deep {
+    h1,
+    h2,
+    h3 {
+      color: #1f4d5c;
+    }
+
+    pre {
+      background: #f5f8f8;
+      border-color: #dce6e6;
+    }
+  }
+}
+
+:host-context(.app-dark) .canvas {
+  background: #06100f;
+}

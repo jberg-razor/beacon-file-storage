@@ -1,0 +1,7 @@
+@if (isFolder()) {
+  <i class="bi bi-folder-fill folder"></i>
+} @else if (isZip()) {
+  <i class="bi bi-file-earmark-zip-fill zip"></i>
+} @else {
+  <img [src]="src()" alt="" />
+}

@@ -1,0 +1,70 @@
+# The whole Drive stack in containers: Postgres, the Drive server and the nginx front, built from
+# this checkout. `task app:up` builds and starts it at http://localhost:8090.
+#
+# For day-to-day development use `task infra:start` plus `task drive:server:start` and
+# `task drive:front:start` instead: those reload on save.
+name: beaconai-drive-app
+
+services:
+  postgres:
+    image: postgres:18.1
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=drive
+      - POSTGRES_USER=beaconai
+      - POSTGRES_PASSWORD=beaconai
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beaconai -d drive || exit 1"]
+      interval: 10s
+      start_period: 20s
+
+  drive-server:
+    image: beaconai-drive-server:local
+    build:
+      context: ..
+      dockerfile: services/drive/server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - BAI_ENV=local
+      - BAI_AUTH=local
+      - BAI_DRIVE_DATABASE_URL=postgres://beaconai:beaconai@postgres:5432/drive
+      - BAI_DRIVE_STORAGE_PATH=/data/storage
+      # Ask Beacon's model: Ollama on the host by default. Point it at any OpenAI-compatible
+      # endpoint, or set BAI_DRIVE_AI_ENABLED=false to hide Ask Beacon.
+      - BAI_DRIVE_AI_BASE_URL=${BAI_DRIVE_AI_BASE_URL:-http://host.docker.internal:11434/v1}
+      - BAI_DRIVE_AI_MODEL=${BAI_DRIVE_AI_MODEL:-gemma4:e2b}
+      - BAI_DRIVE_AI_ENABLED=${BAI_DRIVE_AI_ENABLED:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # The file bytes. Back this volume up together with Postgres: neither is complete alone.
+      - drive-storage:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3100/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      start_period: 20s
+
+  drive-front:
+    image: beaconai-drive-front:local
+    build:
+      context: ..
+      dockerfile: services/drive/front/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      drive-server:
+        condition: service_healthy
+    environment:
+      - NGINX_BACKEND_URL=http://drive-server:3100
+      - NGINX_CLIENT_MAX_BODY_SIZE=500m
+      - NGINX_RESOLVER=127.0.0.11
+    ports:
+      - "8090:8080"
+
+volumes:
+  postgres-data:
+  drive-storage:

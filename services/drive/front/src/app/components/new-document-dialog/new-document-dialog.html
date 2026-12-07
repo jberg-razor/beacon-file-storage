@@ -1,0 +1,38 @@
+<p-dialog
+  [header]="format() === 'md' ? 'New Markdown document' : 'New text document'"
+  [visible]="visible()"
+  [modal]="true"
+  [resizable]="false"
+  [draggable]="false"
+  [style]="{ width: '480px' }"
+  (visibleChange)="$event || close()"
+>
+  <form [formGroup]="form" (ngSubmit)="create()">
+    <div class="dialog-field">
+      <label for="new-doc-name">Name</label>
+      <div class="name-row">
+        <input
+          pInputText
+          id="new-doc-name"
+          class="w-full"
+          formControlName="name"
+          autocomplete="off"
+          [appAutoSelect]="0"
+          [attr.aria-invalid]="nameError() !== null"
+        />
+        <span class="muted">.{{ format() }}</span>
+      </div>
+      @if (nameError(); as error) {
+        <small class="field-error">{{ error }}</small>
+      }
+    </div>
+    <div class="muted small">
+      Saved in <strong>{{ folderName() }}</strong>. It opens in the editor.
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Cancel" variant="text" severity="secondary" (onClick)="close()" />
+    <p-button label="Create" [loading]="saving()" [disabled]="saving()" (onClick)="create()" />
+  </ng-template>
+</p-dialog>

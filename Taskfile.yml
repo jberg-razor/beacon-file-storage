@@ -1,0 +1,61 @@
+version: "3"
+
+includes:
+  drive: ./taskfiles/services/drive.yml
+  infra: ./taskfiles/infra.yml
+  app: ./taskfiles/app.yml
+  lint: ./taskfiles/lint.yml
+
+vars:
+  # Nested `task` calls must name the entrypoint: Task stops walking up to the root Taskfile where
+  # directory ownership changes, which bind-mounted workspaces can misreport.
+  TASK_CMD: task -t {{.ROOT_TASKFILE}}
+
+tasks:
+  default:
+    cmd: task --list
+    desc: Lists all available tasks
+
+  init:
+    desc: Init project (install every component's dependencies and write the server's .env)
+    cmds:
+      - task: drive:init
+
+  build:
+    desc: Builds each component
+    cmds:
+      - task: drive:build
+
+  clean:
+    desc: Clean build artifacts for each component
+    cmds:
+      - task: drive:clean
+
+  test:
+    desc: Run unit tests on all projects
+    cmds:
+      - task: drive:test
+
+  pre-commit:
+    desc: Run pre-commit on all projects (generate, lint:fix, format, build, test, source headers)
+    cmds:
+      - task: lint:headers:fix
+      - task: drive:pre-commit
+
+  format:
+    desc: Run format on all projects
+    cmds:
+      - task: drive:format
+
+  docker:build:
+    desc: Build the Drive server and front images (beaconai-drive-server:local, beaconai-drive-front:local)
+    cmds:
+      - task: drive:docker:build
+
+  start:
+    desc: Start infrastructure, then the server and front with reload (http://localhost:4200)
+    cmds:
+      - task: infra:start
+      - >-
+        npx --yes concurrently@9 --names server,front --prefix-colors auto
+        "{{.TASK_CMD}} drive:server:start" "{{.TASK_CMD}} drive:front:start"

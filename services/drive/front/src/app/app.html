@@ -1,0 +1,19 @@
+<router-outlet />
+<app-upload-tray />
+<app-conflict-dialog />
+<p-confirmdialog [style]="{ width: '480px' }" />
+<p-toast position="bottom-center" styleClass="drive-toast">
+  <ng-template let-message #message>
+    <div class="drive-toast-body" role="status">
+      @if (message.severity === 'error') {
+        <i class="bi bi-exclamation-circle"></i>
+      }
+      <span class="grow">{{ message.summary }}</span>
+      @if (actionOf(message.data); as action) {
+        <button type="button" class="drive-toast-action" (click)="runAction(action)">
+          {{ action.label }}
+        </button>
+      }
+    </div>
+  </ng-template>
+</p-toast>

@@ -1,0 +1,114 @@
+<div class="sb-head">
+  <a routerLink="/" aria-label="Beacon Drive home"><img [src]="logo()" alt="BeaconAI" /></a>
+  <span class="sb-product">Drive</span>
+</div>
+
+<div class="sb-scroll">
+  <div class="sb-section">Quick access</div>
+  <nav class="sb-nav" aria-label="Quick access">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+      ><i class="bi bi-house"></i>Home</a
+    >
+    <a routerLink="/recent" routerLinkActive="active"><i class="bi bi-clock-history"></i>Recent</a>
+    <a routerLink="/starred" routerLinkActive="active"><i class="bi bi-star"></i>Starred</a>
+  </nav>
+
+  <div class="sb-section">My Drive</div>
+  <div role="tree" aria-label="My Drive folders">
+    <a
+      class="tree-item"
+      role="treeitem"
+      aria-selected="false"
+      routerLink="/my-drive"
+      [class.active]="myDriveActive()"
+      [class.drop-over]="dropTarget() === 'root'"
+      [attr.aria-current]="myDriveActive() ? 'page' : null"
+      (dragover)="dragOver($event, null)"
+      (dragleave)="dragLeave(null)"
+      (drop)="dropOn($event, null)"
+    >
+      <i class="chev bi"></i><i class="bi bi-hdd root-icon"></i><span class="nm">My Drive</span>
+    </a>
+    <ng-container
+      [ngTemplateOutlet]="branch"
+      [ngTemplateOutletContext]="{ $implicit: tree(), depth: 1 }"
+    />
+  </div>
+
+  <nav class="sb-nav recycle" aria-label="Recycle Bin">
+    <a routerLink="/recycle-bin" routerLinkActive="active"
+      ><i class="bi bi-trash3"></i>Recycle Bin</a
+    >
+  </nav>
+</div>
+
+<div class="sb-foot">
+  <div class="quota">
+    <div class="row small">
+      <i class="bi bi-cloud"></i><span>Storage</span><span class="grow"></span
+      ><span class="muted">{{ storageUsed() }} used</span>
+    </div>
+    @if (maxUpload(); as max) {
+      <div class="small muted">Files up to {{ max }} each</div>
+    }
+  </div>
+  <div class="user-chip">
+    <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+    <div class="grow user-name">
+      <div>{{ user()?.displayName }}</div>
+      @if (user()?.email; as email) {
+        <div class="small muted">{{ email }}</div>
+      }
+    </div>
+    <p-button
+      variant="text"
+      severity="secondary"
+      [icon]="prefs.dark() ? 'bi bi-sun' : 'bi bi-moon'"
+      [ariaLabel]="prefs.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      [pTooltip]="prefs.dark() ? 'Light mode' : 'Dark mode'"
+      (onClick)="toggleDark()"
+    />
+  </div>
+</div>
+
+<ng-template #branch let-nodes let-depth="depth">
+  @for (node of nodes; track node.id) {
+    <a
+      class="tree-item"
+      role="treeitem"
+      [attr.aria-expanded]="node.children.length ? expanded().has(node.id) : null"
+      [attr.aria-selected]="activeFolderId() === node.id"
+      [routerLink]="['/folder', node.id]"
+      [class.active]="activeFolderId() === node.id"
+      [class.drop-over]="dropTarget() === node.id"
+      [style.--depth]="depth"
+      (dragover)="dragOver($event, node.id)"
+      (dragleave)="dragLeave(node.id)"
+      (drop)="dropOn($event, node)"
+    >
+      @if (node.children.length) {
+        <button
+          type="button"
+          class="chev-btn"
+          [attr.aria-label]="(expanded().has(node.id) ? 'Collapse ' : 'Expand ') + node.name"
+          (click)="toggle($event, node.id)"
+        >
+          <i
+            class="chev bi"
+            [class.bi-chevron-down]="expanded().has(node.id)"
+            [class.bi-chevron-right]="!expanded().has(node.id)"
+          ></i>
+        </button>
+      } @else {
+        <i class="chev bi"></i>
+      }
+      <i class="bi bi-folder-fill"></i><span class="nm">{{ node.name }}</span>
+    </a>
+    @if (node.children.length && expanded().has(node.id)) {
+      <ng-container
+        [ngTemplateOutlet]="branch"
+        [ngTemplateOutletContext]="{ $implicit: node.children, depth: depth + 1 }"
+      />
+    }
+  }
+</ng-template>

@@ -1,0 +1,50 @@
+// RazorX2 Proprietary. ©2026 RazorX2. Use and disclosure are subject to the RazorX2 Master Software
+// License Agreement, with all rights reserved except as expressly granted therein. See LICENSE.
+
+.picker {
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 6px;
+  padding: 4px;
+  height: 320px;
+  overflow: auto;
+}
+
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 5px 8px 5px calc(8px + var(--depth, 0) * 16px);
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--p-text-color);
+
+  &:hover:not(:disabled) {
+    background: var(--p-content-hover-background);
+  }
+
+  &.chosen {
+    background: var(--app-selected);
+    color: var(--app-primary-strong);
+    font-weight: 500;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.chev {
+  width: 14px;
+  font-size: 10px;
+  color: var(--p-text-muted-color);
+  flex: none;
+}
+
+.root-icon {
+  color: var(--p-primary-color);
+}

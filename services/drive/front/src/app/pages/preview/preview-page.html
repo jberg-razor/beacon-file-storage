@@ -1,0 +1,271 @@
+@if (item()?.marking; as marking) {
+  <div class="class-banner" role="note">{{ marking }}</div>
+}
+<div class="v-head">
+  <p-button
+    variant="text"
+    severity="secondary"
+    icon="bi bi-arrow-left"
+    ariaLabel="Back to the folder"
+    pTooltip="Back to the folder (Esc)"
+    (onClick)="close()"
+  />
+  @if (item(); as it) {
+    <app-file-icon [extension]="it.extension" [size]="22" />
+    <div class="grow title">
+      <div class="nm">
+        {{ it.name }}
+        @if (it.marking) {
+          <span class="badge cui">{{ it.marking }}</span>
+        }
+      </div>
+      <div class="sub">
+        {{ formatSize(it.sizeBytes) }} · Modified {{ formatDate(it.modifiedAt) }} by
+        {{ it.modifiedBy.displayName }}
+      </div>
+    </div>
+    @if (actions.canEdit(it)) {
+      <p-button
+        variant="text"
+        severity="secondary"
+        icon="bi bi-pencil-square"
+        label="Edit"
+        (onClick)="actions.edit(it)"
+      />
+    }
+    <p-button
+      variant="text"
+      severity="secondary"
+      [icon]="it.starred ? 'bi bi-star-fill' : 'bi bi-star'"
+      [ariaLabel]="it.starred ? 'Remove from Starred' : 'Add to Starred'"
+      [pTooltip]="it.starred ? 'Remove from Starred' : 'Add to Starred'"
+      (onClick)="actions.toggleStar([it])"
+    />
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-download"
+      ariaLabel="Download"
+      pTooltip="Download"
+      (onClick)="actions.download([it])"
+    />
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-trash3"
+      ariaLabel="Delete"
+      pTooltip="Delete"
+      (onClick)="deleteFile()"
+    />
+    <p-button
+      variant="text"
+      severity="secondary"
+      [icon]="infoOpen() ? 'bi bi-info-circle-fill' : 'bi bi-info-circle'"
+      ariaLabel="Details"
+      pTooltip="Details"
+      (onClick)="infoOpen.set(!infoOpen())"
+    />
+  } @else {
+    <div class="grow"></div>
+  }
+</div>
+
+<div class="v-body">
+  <div class="stage" [class.fill]="kind() === 'pdf'" [class.with-info]="infoOpen()">
+    @if (loadError(); as error) {
+      <div class="no-preview">
+        <i class="bi bi-exclamation-circle big"></i>
+        <h2>{{ error }}</h2>
+        <a routerLink="/my-drive">Go to My Drive</a>
+      </div>
+    } @else if (item(); as it) {
+      @switch (kind()) {
+        @case ('image') {
+          <img class="imgv" [src]="contentUrl()" [alt]="it.name" />
+        }
+        @case ('pdf') {
+          <iframe class="pdfv" [src]="frameUrl()" [title]="it.name"></iframe>
+        }
+        @case ('markdown') {
+          <article class="page markdown-body" [innerHTML]="textHtml()"></article>
+        }
+        @case ('text') {
+          <pre class="page plain">{{ plainText() }}</pre>
+        }
+        @case ('audio') {
+          <div class="media">
+            <div class="audio-card">
+              <app-file-icon [extension]="it.extension" [size]="64" />
+              <div class="nm">{{ it.name }}</div>
+            </div>
+            <audio controls [src]="contentUrl()" preload="metadata"></audio>
+          </div>
+        }
+        @case ('video') {
+          <!-- Drive files carry no caption tracks yet; the player still offers its own controls. -->
+          <video class="media videov" controls preload="metadata" [src]="contentUrl()">
+            <track kind="captions" />
+          </video>
+        }
+        @default {
+          <div class="no-preview">
+            <app-file-icon [extension]="it.extension" [size]="96" />
+            <h2>{{ it.name }}</h2>
+            <div class="muted-dark">There’s no preview for {{ typeLabel(it) }} files yet.</div>
+            <p-button icon="bi bi-download" label="Download" (onClick)="actions.download([it])" />
+          </div>
+        }
+      }
+    }
+    @if (previous(); as prev) {
+      <button
+        type="button"
+        class="nav-arrow left"
+        [attr.aria-label]="'Previous file: ' + prev.name"
+        [pTooltip]="prev.name"
+        (click)="go(prev)"
+      >
+        <i class="bi bi-chevron-left"></i>
+      </button>
+    }
+    @if (next(); as nxt) {
+      <button
+        type="button"
+        class="nav-arrow right"
+        [attr.aria-label]="'Next file: ' + nxt.name"
+        [pTooltip]="nxt.name"
+        (click)="go(nxt)"
+      >
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    }
+  </div>
+
+  @if (infoOpen() && item(); as it) {
+    <aside class="info" aria-label="File information">
+      <div class="pane-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'details'"
+          (click)="tab.set('details')"
+        >
+          Details
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'activity'"
+          (click)="tab.set('activity')"
+        >
+          Activity
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'versions'"
+          (click)="tab.set('versions')"
+        >
+          Versions
+        </button>
+      </div>
+      <div class="info-body" role="tabpanel">
+        @switch (tab()) {
+          @case ('details') {
+            <dl class="props">
+              <dt>Type</dt>
+              <dd>{{ typeLabel(it) }}</dd>
+              <dt>Size</dt>
+              <dd>{{ formatSize(it.sizeBytes) }}</dd>
+              <dt>Location</dt>
+              <dd>
+                <a [routerLink]="parentLink()">{{ location() }}</a>
+              </dd>
+              <dt>Modified</dt>
+              <dd>{{ formatDate(it.modifiedAt) }}</dd>
+              <dt>Created</dt>
+              <dd>{{ formatDate(it.createdAt) }} by {{ it.createdBy.displayName }}</dd>
+              <dt>Version</dt>
+              <dd>
+                {{ it.version }}
+                <button type="button" class="link" (click)="tab.set('versions')">History</button>
+              </dd>
+              <dt>Marking</dt>
+              <dd>
+                @if (it.marking) {
+                  <span class="badge cui">{{ it.marking }}</span>
+                } @else {
+                  <span class="muted">None</span>
+                }
+              </dd>
+              <dt>Indexed</dt>
+              <dd>
+                @if (it.indexStatus === 'indexed') {
+                  <span class="badge ok"><i class="bi bi-check2"></i>Searchable by Beacon</span>
+                } @else {
+                  <span class="badge">{{ it.indexStatus }}</span>
+                }
+              </dd>
+            </dl>
+          }
+          @case ('activity') {
+            <ul class="activity">
+              @for (entry of activity() ?? []; track entry.id) {
+                <li>
+                  <span class="avatar sm" aria-hidden="true">{{
+                    entry.actor.displayName.charAt(0)
+                  }}</span>
+                  <div>
+                    <div>
+                      <strong>{{ entry.actor.displayName }}</strong>
+                      {{ describeActivity(entry.action) }}
+                      @if (entry.detail) {
+                        <span class="muted">({{ entry.detail }})</span>
+                      }
+                    </div>
+                    <div class="when">{{ formatDate(entry.createdAt) }}</div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+          @case ('versions') {
+            <div class="ver-note muted small">
+              Restoring a version saves a copy of it as the newest version, so no version is lost.
+            </div>
+            @for (v of versions() ?? []; track v.id) {
+              <div class="ver" [class.cur]="v.current">
+                <span class="vn">v{{ v.version }}</span>
+                <span class="label">
+                  {{ v.current ? 'Current version' : formatDate(v.createdAt) }}
+                </span>
+                <span class="acts">
+                  <a
+                    class="p-button p-button-text p-button-secondary p-button-sm icon-link"
+                    [href]="versionUrl(v)"
+                    [attr.aria-label]="'Download version ' + v.version"
+                    pTooltip="Download"
+                    ><i class="bi bi-download"></i
+                  ></a>
+                  @if (!v.current) {
+                    <p-button
+                      variant="outlined"
+                      severity="secondary"
+                      size="small"
+                      label="Restore"
+                      (onClick)="restoreVersion(v)"
+                    />
+                  }
+                </span>
+                <span class="meta">
+                  {{ v.current ? formatDate(v.createdAt) + ' · ' : ''
+                  }}{{ v.createdBy.displayName }} · {{ formatSize(v.sizeBytes) }}
+                </span>
+              </div>
+            }
+          }
+        }
+      </div>
+    </aside>
+  }
+</div>

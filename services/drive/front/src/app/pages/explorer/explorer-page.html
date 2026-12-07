@@ -1,0 +1,719 @@
+<!-- Address bar: history buttons, breadcrumbs, search -->
+<div class="addressbar">
+  <p-button
+    variant="text"
+    severity="secondary"
+    icon="bi bi-arrow-left"
+    ariaLabel="Back"
+    pTooltip="Back (Alt+Left)"
+    [disabled]="!nav.canGoBack()"
+    (onClick)="nav.back()"
+  />
+  <p-button
+    variant="text"
+    severity="secondary"
+    icon="bi bi-arrow-right"
+    ariaLabel="Forward"
+    pTooltip="Forward (Alt+Right)"
+    [disabled]="!nav.canGoForward()"
+    (onClick)="nav.forward()"
+  />
+  <p-button
+    variant="text"
+    severity="secondary"
+    icon="bi bi-arrow-up"
+    ariaLabel="Up to the parent folder"
+    pTooltip="Up to the parent folder (Alt+Up)"
+    [disabled]="!canGoUp()"
+    (onClick)="goUp()"
+  />
+  <p-button
+    variant="text"
+    severity="secondary"
+    icon="bi bi-arrow-clockwise"
+    ariaLabel="Refresh"
+    pTooltip="Refresh (F5)"
+    (onClick)="refresh()"
+  />
+
+  <nav class="crumbs" aria-label="Location">
+    @for (crumb of crumbs(); track crumb.id; let last = $last; let first = $first) {
+      @if (!first) {
+        <i class="bi bi-chevron-right sep" aria-hidden="true"></i>
+      }
+      <button
+        type="button"
+        class="crumb"
+        [class.cur]="last"
+        [class.crumb-root]="first"
+        [class.drop-over]="dropTargetId() === 'crumb:' + (crumb.id ?? 'root')"
+        [attr.aria-current]="last ? 'location' : null"
+        (click)="goCrumb(crumb)"
+        (dragover)="onCrumbDragOver($event, crumb)"
+        (dragleave)="dropTargetId.set(null)"
+        (drop)="onCrumbDrop($event, crumb)"
+      >
+        @if (crumb.icon) {
+          <i class="bi {{ crumb.icon }}"></i>
+        }
+        {{ crumb.name }}
+      </button>
+    }
+    @if (mode() === 'search' && searchQuery()) {
+      <i class="bi bi-chevron-right sep" aria-hidden="true"></i>
+      <span class="crumb cur">“{{ searchQuery() }}”</span>
+    }
+  </nav>
+
+  <form class="search" role="search" (submit)="$event.preventDefault(); submitSearch()">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      id="drive-search"
+      class="search-input"
+      type="search"
+      autocomplete="off"
+      [placeholder]="searchPlaceholder()"
+      [attr.aria-label]="searchPlaceholder()"
+      [ngModel]="searchText()"
+      (ngModelChange)="searchText.set($event)"
+      name="q"
+    />
+  </form>
+</div>
+
+<!-- Command bar -->
+<div class="commandbar" role="toolbar" aria-label="Commands">
+  @if (isRecycle()) {
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-arrow-counterclockwise"
+      label="Restore"
+      [disabled]="selection().size === 0"
+      (onClick)="actions.restore(selectedItems())"
+    />
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-x-octagon"
+      label="Delete permanently"
+      [disabled]="selection().size === 0"
+      (onClick)="deleteSelected()"
+    />
+    <div class="vsep"></div>
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-trash3"
+      label="Empty Recycle Bin"
+      [disabled]="rows().length === 0"
+      (onClick)="actions.emptyRecycleBin(rows().length)"
+    />
+  } @else {
+    <p-button class="new-btn" [disabled]="!canCreate()" (onClick)="newMenuRef.toggle($event)">
+      <i class="bi bi-plus-lg"></i><span>New</span><i class="bi bi-chevron-down caret"></i>
+    </p-button>
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-upload"
+      label="Upload"
+      [disabled]="!canCreate()"
+      (onClick)="chooseFiles()"
+    />
+    <div class="vsep"></div>
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-input-cursor-text"
+      ariaLabel="Rename"
+      pTooltip="Rename (F2)"
+      [disabled]="!single()"
+      (onClick)="renameSelected()"
+    />
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-copy"
+      ariaLabel="Copy to"
+      pTooltip="Copy to…"
+      [disabled]="selection().size === 0"
+      (onClick)="openPicker('copy')"
+    />
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-folder-symlink"
+      ariaLabel="Move to"
+      pTooltip="Move to…"
+      [disabled]="selection().size === 0"
+      (onClick)="openPicker('move')"
+    />
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-download"
+      ariaLabel="Download"
+      pTooltip="Download"
+      [disabled]="selection().size === 0"
+      (onClick)="actions.download(selectedItems())"
+    />
+    <p-button
+      variant="text"
+      severity="secondary"
+      icon="bi bi-trash3"
+      ariaLabel="Delete"
+      pTooltip="Delete (Del)"
+      [disabled]="selection().size === 0"
+      (onClick)="deleteSelected()"
+    />
+  }
+  <div class="vsep"></div>
+  <p-button
+    variant="text"
+    severity="secondary"
+    [disabled]="mode() === 'recent' || mode() === 'search' || mode() === 'home'"
+    (onClick)="sortMenuRef.toggle($event)"
+  >
+    <i class="bi bi-arrow-down-up"></i><span>Sort</span><i class="bi bi-chevron-down caret"></i>
+  </p-button>
+  <p-button variant="text" severity="secondary" (onClick)="viewMenuRef.toggle($event)">
+    <i
+      class="bi"
+      [class.bi-list-ul]="prefs.view() === 'details'"
+      [class.bi-grid-1x2]="prefs.view() === 'tiles'"
+    ></i
+    ><span>View</span><i class="bi bi-chevron-down caret"></i>
+  </p-button>
+  <p-button
+    variant="text"
+    severity="secondary"
+    icon="bi bi-three-dots"
+    ariaLabel="See more"
+    pTooltip="See more"
+    (onClick)="moreMenuRef.toggle($event)"
+  />
+  <span class="grow"></span>
+  @if (settings().aiEnabled) {
+    <p-button
+      variant="text"
+      severity="secondary"
+      [class.on]="prefs.rightPane() === 'ask'"
+      (onClick)="prefs.togglePane('ask')"
+    >
+      <i class="bi bi-stars primary-color"></i><span>Ask Beacon</span>
+    </p-button>
+  }
+  <p-button
+    variant="text"
+    severity="secondary"
+    icon="bi bi-layout-sidebar-reverse"
+    ariaLabel="Details pane"
+    pTooltip="Details pane"
+    [class.on]="prefs.rightPane() === 'details'"
+    (onClick)="prefs.togglePane('details')"
+  />
+</div>
+
+<!-- Workspace: the list and the right-hand pane -->
+<div class="workspace">
+  <section
+    #list
+    class="content"
+    tabindex="0"
+    aria-label="Files"
+    [class.drop-target]="desktopDrag()"
+    (mousedown)="onBackgroundMouseDown($event)"
+    (contextmenu)="onBackgroundContextMenu($event)"
+    (dragenter)="onContentDragEnter($event)"
+    (dragover)="onContentDragOver($event)"
+    (dragleave)="onContentDragLeave()"
+    (drop)="onContentDrop($event)"
+  >
+    @if (isRecycle()) {
+      <div class="notice recycle-note">
+        <i class="bi bi-info-circle"></i>
+        <div class="grow">
+          Items in the Recycle Bin are deleted permanently after
+          {{ settings().recycleRetentionDays }}
+          days.
+        </div>
+      </div>
+    }
+    @if (mode() === 'home') {
+      <ng-container [ngTemplateOutlet]="home" />
+    } @else if (loading()) {
+      <div class="empty"><i class="bi bi-hourglass-split"></i>Loading…</div>
+    } @else if (loadError(); as error) {
+      <div class="empty">
+        <i class="bi bi-exclamation-circle"></i>
+        <div>
+          <strong>{{ error }}</strong>
+        </div>
+        <a routerLink="/my-drive">Go to My Drive</a>
+      </div>
+    } @else if (sortedRows().length === 0) {
+      <ng-container [ngTemplateOutlet]="emptyState" />
+    } @else if (mode() === 'search') {
+      <ng-container [ngTemplateOutlet]="searchResults" />
+    } @else if (prefs.view() === 'details') {
+      <ng-container [ngTemplateOutlet]="details" />
+    } @else {
+      <ng-container [ngTemplateOutlet]="tiles" />
+    }
+  </section>
+
+  @if (prefs.rightPane() === 'details') {
+    <app-details-pane
+      [items]="selectedItems()"
+      [folder]="folder()"
+      [inRecycleBin]="isRecycle()"
+      (closed)="prefs.rightPane.set(null)"
+      (askBeacon)="askAbout()"
+      (renameRequested)="startRename($event)"
+    />
+  } @else if (prefs.rightPane() === 'ask' && settings().aiEnabled) {
+    <app-ask-pane [scope]="askScope()" (closed)="prefs.rightPane.set(null)" />
+  }
+</div>
+
+<!-- Status bar -->
+<div class="statusbar" aria-live="polite">
+  <span>{{ statusCount() }}</span><span>{{ statusSelection() }}</span>
+  <span class="grow"></span>
+  <p-button
+    variant="text"
+    severity="secondary"
+    size="small"
+    icon="bi bi-list-ul"
+    ariaLabel="Details view"
+    pTooltip="Details"
+    [class.on]="prefs.view() === 'details'"
+    (onClick)="prefs.view.set('details')"
+  />
+  <p-button
+    variant="text"
+    severity="secondary"
+    size="small"
+    icon="bi bi-grid-1x2"
+    ariaLabel="Tiles view"
+    pTooltip="Tiles"
+    [class.on]="prefs.view() === 'tiles'"
+    (onClick)="prefs.view.set('tiles')"
+  />
+</div>
+
+@if (desktopDrag()) {
+  <div class="dropzone" aria-hidden="true">
+    <div class="box">
+      <i class="bi bi-cloud-arrow-up"></i>
+      <h2>Drop files to upload them</h2>
+      <div class="to"><i class="bi bi-folder-fill folder-color"></i>{{ targetFolderName() }}</div>
+    </div>
+  </div>
+}
+
+<input #fileInput type="file" multiple hidden (change)="filesChosen(fileInput)" />
+<p-menu #newMenuRef [popup]="true" [model]="newMenu()" appendTo="body" />
+<p-menu #sortMenuRef [popup]="true" [model]="sortMenu()" appendTo="body" />
+<p-menu #viewMenuRef [popup]="true" [model]="viewMenu()" appendTo="body" />
+<p-menu #moreMenuRef [popup]="true" [model]="moreMenu()" appendTo="body" />
+<p-contextmenu #cm [model]="contextItems()" appendTo="body" />
+
+@if (picker(); as request) {
+  <app-folder-picker-dialog
+    [operation]="request.op"
+    [items]="request.items"
+    [startFolderId]="folderId()"
+    (picked)="picked($event)"
+    (cancelled)="picker.set(null)"
+  />
+}
+@if (newDocFormat(); as format) {
+  <app-new-document-dialog
+    [format]="format"
+    [parentId]="targetFolderId()"
+    [folderName]="targetFolderName()"
+    (closed)="newDocFormat.set(null)"
+  />
+}
+
+<!-- ===== Templates ===== -->
+
+<ng-template #nameCell let-row>
+  <div class="namecell">
+    <app-file-icon [kind]="row.item.kind" [extension]="row.item.extension" />
+    @if (renamingId() === row.item.id) {
+      <input
+        class="rename"
+        aria-label="New name"
+        [appAutoSelect]="renameSelectLength(row.item)"
+        [ngModel]="renameValue()"
+        (ngModelChange)="renameValue.set($event)"
+        (keydown.enter)="commitRename(row.item)"
+        (keydown.escape)="cancelRename()"
+        (blur)="commitRename(row.item)"
+        (mousedown)="$event.stopPropagation()"
+      />
+    } @else {
+      <span class="nm" [title]="row.item.name">{{ row.item.name }}</span>
+      @if (row.item.starred) {
+        <span class="flags"><i class="bi bi-star-fill star" title="Starred"></i></span>
+      }
+    }
+  </div>
+</ng-template>
+
+<ng-template #details>
+  <table class="files" role="grid" aria-label="Files" aria-multiselectable="true">
+    <thead>
+      <tr>
+        <ng-container
+          [ngTemplateOutlet]="sortHeader"
+          [ngTemplateOutletContext]="{ key: 'name', label: 'Name' }"
+        />
+        @if (isRecycle()) {
+          <th scope="col">Original location</th>
+          <ng-container
+            [ngTemplateOutlet]="sortHeader"
+            [ngTemplateOutletContext]="{ key: 'modified', label: 'Date deleted' }"
+          />
+        } @else {
+          <ng-container
+            [ngTemplateOutlet]="sortHeader"
+            [ngTemplateOutletContext]="{ key: 'modified', label: 'Date modified' }"
+          />
+          <th scope="col">Modified by</th>
+          <ng-container
+            [ngTemplateOutlet]="sortHeader"
+            [ngTemplateOutletContext]="{ key: 'type', label: 'Type' }"
+          />
+        }
+        <ng-container
+          [ngTemplateOutlet]="sortHeader"
+          [ngTemplateOutletContext]="{ key: 'size', label: 'Size', right: true }"
+        />
+        <th scope="col">Marking</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of sortedRows(); track row.item.id; let i = $index) {
+        @if (mode() === 'recent' && (i === 0 || sortedRows()[i - 1].group !== row.group)) {
+          <tr class="group">
+            <td colspan="6">{{ row.group }}</td>
+          </tr>
+        }
+        <tr
+          [attr.data-row]="row.item.id"
+          [class.sel]="isSelected(row.item.id)"
+          [class.focus]="focusId() === row.item.id"
+          [class.drop-over]="dropTargetId() === row.item.id"
+          [attr.aria-selected]="isSelected(row.item.id)"
+          [draggable]="canDrag()"
+          (mousedown)="onRowMouseDown($event, row)"
+          (mouseup)="onRowClick($event, row)"
+          (dblclick)="open(row.item)"
+          (contextmenu)="onRowContextMenu($event, row)"
+          (dragstart)="onDragStart($event, row)"
+          (dragend)="onDragEnd()"
+          (dragover)="onRowDragOver($event, row)"
+          (dragleave)="onRowDragLeave(row)"
+          (drop)="onRowDrop($event, row)"
+        >
+          <td class="name">
+            <ng-container
+              [ngTemplateOutlet]="nameCell"
+              [ngTemplateOutletContext]="{ $implicit: row }"
+            />
+          </td>
+          @if (isRecycle()) {
+            <td class="muted">{{ row.location }}</td>
+            <td>{{ formatDate(row.item.deletedAt) }}</td>
+          } @else {
+            <td>{{ formatDate(row.item.modifiedAt) }}</td>
+            <td>
+              <span class="who"
+                ><span class="avatar sm" aria-hidden="true">{{
+                  row.item.modifiedBy.displayName.charAt(0)
+                }}</span
+                >{{
+                  row.item.modifiedBy.id === userId() ? 'You' : row.item.modifiedBy.displayName
+                }}</span
+              >
+            </td>
+            <td class="muted">{{ typeLabel(row.item) }}</td>
+          }
+          <td class="size muted">
+            {{ row.item.kind === 'folder' ? '' : formatSize(row.item.sizeBytes) }}
+          </td>
+          <td>
+            @if (row.item.marking) {
+              <span class="badge cui">{{ row.item.marking }}</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>
+
+<ng-template #sortHeader let-key="key" let-label="label" let-right="right">
+  @let sortable = mode() !== 'recent';
+  <th
+    scope="col"
+    [class.right]="right"
+    [class.sortable]="sortable"
+    [attr.aria-sort]="
+      sortable && prefs.sort().key === key
+        ? prefs.sort().dir === 1
+          ? 'ascending'
+          : 'descending'
+        : null
+    "
+  >
+    @if (sortable) {
+      <button type="button" class="th-btn" (click)="prefs.sortBy(key)">
+        {{ label }}
+        @if (prefs.sort().key === key) {
+          <i
+            class="bi"
+            [class.bi-chevron-up]="prefs.sort().dir === 1"
+            [class.bi-chevron-down]="prefs.sort().dir === -1"
+          ></i>
+        }
+      </button>
+    } @else {
+      {{ label }}
+    }
+  </th>
+</ng-template>
+
+<ng-template #tiles>
+  <div class="grid tiles" role="listbox" aria-label="Files" aria-multiselectable="true">
+    @for (row of sortedRows(); track row.item.id) {
+      <div
+        class="gitem"
+        role="option"
+        [attr.data-row]="row.item.id"
+        [attr.aria-selected]="isSelected(row.item.id)"
+        [class.sel]="isSelected(row.item.id)"
+        [class.focus]="focusId() === row.item.id"
+        [class.drop-over]="dropTargetId() === row.item.id"
+        [draggable]="canDrag()"
+        (mousedown)="onRowMouseDown($event, row)"
+        (mouseup)="onRowClick($event, row)"
+        (dblclick)="open(row.item)"
+        (contextmenu)="onRowContextMenu($event, row)"
+        (dragstart)="onDragStart($event, row)"
+        (dragend)="onDragEnd()"
+        (dragover)="onRowDragOver($event, row)"
+        (dragleave)="onRowDragLeave(row)"
+        (drop)="onRowDrop($event, row)"
+      >
+        <app-file-icon [kind]="row.item.kind" [extension]="row.item.extension" [size]="40" />
+        <div class="tile-text">
+          @if (renamingId() === row.item.id) {
+            <input
+              class="rename"
+              aria-label="New name"
+              [appAutoSelect]="renameSelectLength(row.item)"
+              [ngModel]="renameValue()"
+              (ngModelChange)="renameValue.set($event)"
+              (keydown.enter)="commitRename(row.item)"
+              (keydown.escape)="cancelRename()"
+              (blur)="commitRename(row.item)"
+              (mousedown)="$event.stopPropagation()"
+            />
+          } @else {
+            <div class="nm" [title]="row.item.name">
+              {{ row.item.name }}
+              @if (row.item.starred) {
+                <i class="bi bi-star-fill star" title="Starred"></i>
+              }
+            </div>
+          }
+          <div class="meta">
+            {{ typeLabel(row.item)
+            }}{{ row.item.kind === 'folder' ? '' : ' · ' + formatSize(row.item.sizeBytes) }}
+          </div>
+          <div class="meta">
+            {{ formatDate(isRecycle() ? row.item.deletedAt : row.item.modifiedAt) }}
+            @if (row.item.marking) {
+              <span class="badge cui">{{ row.item.marking }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #searchResults>
+  <div class="results" role="listbox" aria-label="Search results">
+    <div class="res-head">
+      <h2>{{ sortedRows().length }} {{ sortedRows().length === 1 ? 'result' : 'results' }}</h2>
+      <span class="muted small">Names and the text inside files</span>
+    </div>
+    @for (row of sortedRows(); track row.item.id) {
+      <div
+        class="res"
+        role="option"
+        [attr.data-row]="row.item.id"
+        [attr.aria-selected]="isSelected(row.item.id)"
+        [class.sel]="isSelected(row.item.id)"
+        [draggable]="canDrag()"
+        (mousedown)="onRowMouseDown($event, row)"
+        (dblclick)="open(row.item)"
+        (contextmenu)="onRowContextMenu($event, row)"
+        (dragstart)="onDragStart($event, row)"
+        (dragend)="onDragEnd()"
+      >
+        <app-file-icon [kind]="row.item.kind" [extension]="row.item.extension" [size]="28" />
+        <div class="t">
+          <a
+            [routerLink]="
+              row.item.kind === 'folder' ? ['/folder', row.item.id] : ['/file', row.item.id]
+            "
+            >{{ row.item.name }}</a
+          >
+          @if (row.item.marking) {
+            <span class="badge cui">{{ row.item.marking }}</span>
+          }
+        </div>
+        <div class="meta">{{ formatDate(row.item.modifiedAt) }}</div>
+        <div class="p">{{ row.location }}</div>
+        @if (row.snippetHtml) {
+          <div class="snip" [innerHTML]="row.snippetHtml"></div>
+          <div class="why"><i class="bi bi-file-text"></i>Found in the file text</div>
+        } @else {
+          <div class="why"><i class="bi bi-fonts"></i>Name matches</div>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #emptyState>
+  @switch (mode()) {
+    @case ('folder') {
+      <div class="empty">
+        <i class="bi bi-folder2-open"></i>
+        <div><strong>This folder is empty</strong></div>
+        <div>Drag files here to upload them, or use <strong>New</strong> to create a document.</div>
+      </div>
+    }
+    @case ('recent') {
+      <div class="empty">
+        <i class="bi bi-clock-history"></i>
+        <div><strong>Nothing recent yet</strong></div>
+        <div>Files you open or change show up here.</div>
+      </div>
+    }
+    @case ('starred') {
+      <div class="empty">
+        <i class="bi bi-star"></i>
+        <div><strong>No starred items</strong></div>
+        <div>Right-click a file or folder and choose <strong>Add to Starred</strong>.</div>
+      </div>
+    }
+    @case ('recycle') {
+      <div class="empty">
+        <i class="bi bi-trash3"></i>
+        <div><strong>The Recycle Bin is empty</strong></div>
+        <div>Deleted files and folders wait here before they are removed for good.</div>
+      </div>
+    }
+    @case ('search') {
+      <div class="empty">
+        <i class="bi bi-search"></i>
+        @if (searchQuery()) {
+          <div>
+            <strong>No items match “{{ searchQuery() }}”</strong>
+          </div>
+          <div>Check the spelling, or try fewer or different words.</div>
+        } @else {
+          <div><strong>Type in the search box to find files</strong></div>
+          <div>Search looks at names and at the text inside files.</div>
+        }
+      </div>
+    }
+  }
+</ng-template>
+
+<ng-template #home>
+  <div class="home">
+    <div class="welcome">
+      <div>
+        <h1>{{ greeting() }}</h1>
+        <div class="muted">Your files, folders and documents in Beacon Drive.</div>
+      </div>
+      <div class="btns">
+        <p-button
+          variant="outlined"
+          severity="secondary"
+          icon="bi bi-upload"
+          label="Upload"
+          (onClick)="chooseFiles()"
+        />
+        <p-button
+          icon="bi bi-file-earmark-plus"
+          label="New document"
+          (onClick)="newDocFormat.set('md')"
+        />
+      </div>
+    </div>
+
+    <section>
+      <h2><i class="bi bi-pin-angle"></i>Quick access</h2>
+      @if (quickAccess().length === 0) {
+        <div class="muted">Folders you create in My Drive appear here.</div>
+      }
+      <div class="qa">
+        <a class="qa-card" routerLink="/my-drive">
+          <i class="bi bi-hdd qa-drive"></i>
+          <div>
+            <div>My Drive</div>
+            <div class="small muted">All your files</div>
+          </div>
+        </a>
+        @for (folder of quickAccess(); track folder.id) {
+          <a class="qa-card" [routerLink]="['/folder', folder.id]">
+            <app-file-icon kind="folder" [size]="32" />
+            <div>
+              <div>{{ folder.name }}</div>
+              <div class="small muted">My Drive</div>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2><i class="bi bi-clock-history"></i>Recent files</h2>
+      @if (homeRecent().length === 0) {
+        <div class="muted">Files you open or change show up here.</div>
+      } @else {
+        <table class="files compact">
+          <tbody>
+            @for (item of homeRecent(); track item.id) {
+              <tr class="link-row" (dblclick)="open(item)">
+                <td class="name">
+                  <div class="namecell">
+                    <app-file-icon [kind]="item.kind" [extension]="item.extension" />
+                    <a class="nm" [routerLink]="['/file', item.id]">{{ item.name }}</a>
+                    @if (item.marking) {
+                      <span class="badge cui">{{ item.marking }}</span>
+                    }
+                  </div>
+                </td>
+                <td class="muted">{{ typeLabel(item) }}</td>
+                <td>{{ formatDate(item.modifiedAt) }}</td>
+                <td class="size muted">{{ formatSize(item.sizeBytes) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  </div>
+</ng-template>

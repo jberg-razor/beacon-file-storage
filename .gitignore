@@ -1,0 +1,19 @@
+# Planning notes and HTML mockups: local working material, not part of the codebase
+.plans/
+
+# Dependencies and build output
+node_modules/
+dist/
+.angular/
+.task/
+
+# Local dev data: the file store and anything else under BAI_DRIVE_STORAGE_PATH's default
+.data/
+
+# Local configuration and secrets
+**/.env
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db

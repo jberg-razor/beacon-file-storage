@@ -1,0 +1,76 @@
+<p-dialog
+  [header]="header()"
+  [visible]="visible()"
+  [modal]="true"
+  [resizable]="false"
+  [draggable]="false"
+  [style]="{ width: '480px' }"
+  (visibleChange)="$event || cancel()"
+>
+  <div class="picker" role="tree" aria-label="Folders">
+    <button
+      type="button"
+      role="treeitem"
+      class="pick-row"
+      [attr.aria-selected]="chosen() === null"
+      [class.chosen]="chosen() === null"
+      (click)="chosen.set(null)"
+      (dblclick)="confirm()"
+    >
+      <span class="chev"></span><i class="bi bi-hdd root-icon"></i>My Drive
+    </button>
+    <ng-container
+      [ngTemplateOutlet]="branch"
+      [ngTemplateOutletContext]="{ $implicit: tree(), depth: 1 }"
+    />
+  </div>
+
+  <ng-template #footer>
+    <p-button label="Cancel" variant="text" severity="secondary" (onClick)="cancel()" />
+    <p-button
+      [label]="operation() === 'move' ? 'Move here' : 'Copy here'"
+      [disabled]="!canConfirm()"
+      (onClick)="confirm()"
+    />
+  </ng-template>
+</p-dialog>
+
+<ng-template #branch let-nodes let-depth="depth">
+  @for (node of nodes; track node.id) {
+    <button
+      type="button"
+      role="treeitem"
+      class="pick-row"
+      [attr.aria-selected]="chosen() === node.id"
+      [attr.aria-expanded]="node.children.length ? expanded().has(node.id) : null"
+      [class.chosen]="chosen() === node.id"
+      [disabled]="isBlocked(node.id)"
+      [style.--depth]="depth"
+      (click)="chosen.set(node.id)"
+      (dblclick)="confirm()"
+    >
+      @if (node.children.length) {
+        <span
+          class="chev"
+          role="presentation"
+          (click)="toggle($event, node.id)"
+          (keydown.enter)="toggle($event, node.id)"
+          ><i
+            class="bi"
+            [class.bi-chevron-down]="expanded().has(node.id)"
+            [class.bi-chevron-right]="!expanded().has(node.id)"
+          ></i
+        ></span>
+      } @else {
+        <span class="chev"></span>
+      }
+      <i class="bi bi-folder-fill folder-color"></i>{{ node.name }}
+    </button>
+    @if (node.children.length && expanded().has(node.id)) {
+      <ng-container
+        [ngTemplateOutlet]="branch"
+        [ngTemplateOutletContext]="{ $implicit: node.children, depth: depth + 1 }"
+      />
+    }
+  }
+</ng-template>

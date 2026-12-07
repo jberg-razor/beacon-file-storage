@@ -1,0 +1,11 @@
+# Mark package-lock as generated so GitHub collapses it in diffs.
+package-lock.json linguist-generated=true
+
+# Normalize text files to LF in the index regardless of the checkout platform.
+* text=auto
+
+# Force LF in the working tree for files a Linux shell has to parse: Windows checkouts are bind
+# mounted into the devcontainer as-is, and bash reads a trailing CR as part of the token.
+*.sh text eol=lf
+*.bash text eol=lf
+.devcontainer/.bash_aliases text eol=lf

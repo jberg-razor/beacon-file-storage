@@ -1,0 +1,340 @@
+// RazorX2 Proprietary. ©2026 RazorX2. Use and disclosure are subject to the RazorX2 Master Software
+// License Agreement, with all rights reserved except as expressly granted therein. See LICENSE.
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--surface-ground);
+  color: var(--p-text-color);
+  font:
+    14px/1.45 'Noto Sans',
+    system-ui,
+    sans-serif;
+}
+
+body {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--p-primary-color);
+}
+
+:focus-visible {
+  outline: 2px solid var(--app-selected-border);
+  outline-offset: 1px;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--app-title-color);
+  font-weight: 600;
+  margin: 0;
+}
+
+h1 {
+  font-size: 20px;
+}
+
+h2 {
+  font-size: 16px;
+}
+
+h3 {
+  font-size: 14px;
+}
+
+.muted {
+  color: var(--p-text-muted-color);
+}
+
+.small {
+  font-size: 12px;
+}
+
+.grow {
+  flex: 1;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+kbd {
+  font:
+    11px/1 'Noto Sans',
+    sans-serif;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--app-border-strong);
+  border-bottom-width: 2px;
+  background: var(--p-content-background);
+  color: var(--p-text-muted-color);
+}
+
+mark {
+  background: var(--app-emphasis);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+// ----- Badges -----
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  border: 1px solid var(--app-border-strong);
+  color: var(--p-text-muted-color);
+  white-space: nowrap;
+
+  &.cui {
+    color: var(--app-cui-color);
+    border-color: var(--app-cui-border);
+    background: var(--app-cui-background);
+  }
+
+  &.ok {
+    color: var(--app-primary-strong);
+    border-color: var(--p-primary-color);
+    background: var(--p-highlight-background);
+  }
+
+  &.warn {
+    color: var(--app-warning-color);
+    border-color: currentColor;
+    background: var(--app-warning-soft);
+  }
+
+  &.ai {
+    color: var(--app-primary-strong);
+    border-color: var(--p-primary-color);
+    background: var(--app-callout);
+  }
+}
+
+// Classification banner, as BeaconAI's header-banner draws it.
+.class-banner {
+  text-align: center;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  padding: 2px 0;
+  background: #502b85;
+  color: #ffffff;
+}
+
+// ----- Empty states -----
+.empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--p-text-muted-color);
+  gap: 6px;
+
+  > i {
+    font-size: 42px;
+    color: var(--app-faint);
+  }
+
+  strong {
+    color: var(--p-text-color);
+  }
+}
+
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--app-warning-soft);
+  color: var(--app-warning-color);
+  font-size: 13px;
+  border: 1px solid currentColor;
+}
+
+.callout {
+  border: 1px solid var(--p-primary-color);
+  background: var(--app-callout);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--p-content-border-color);
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--p-primary-color);
+    transition: width 0.2s;
+  }
+}
+
+// ----- Rendered Markdown (preview, editor, Ask Beacon) -----
+.markdown-body {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 18px 0 6px;
+    color: inherit;
+  }
+
+  h1:first-child,
+  h2:first-child,
+  h3:first-child,
+  p:first-child {
+    margin-top: 0;
+  }
+
+  p {
+    margin: 0 0 10px;
+  }
+
+  ul,
+  ol {
+    margin: 4px 0 10px;
+    padding-left: 22px;
+  }
+
+  pre {
+    background: var(--sidebar-ground);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow: auto;
+    font-size: 13px;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+
+  table {
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+  }
+
+  th,
+  td {
+    border: 1px solid var(--p-content-border-color);
+    padding: 4px 10px;
+  }
+
+  blockquote {
+    margin: 0 0 10px;
+    padding: 2px 12px;
+    border-left: 3px solid var(--p-content-border-color);
+    color: var(--p-text-muted-color);
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+// ----- PrimeNG adjustments -----
+.p-toast {
+  max-width: calc(100vw - 32px);
+}
+
+.p-menu,
+.p-contextmenu {
+  font-size: 13.5px;
+  min-width: 220px;
+}
+
+.p-menu .p-menu-item-content .p-menu-item-link,
+.p-contextmenu .p-contextmenu-item-link {
+  padding: 6px 10px;
+  gap: 10px;
+}
+
+.p-menu-item.danger .p-menu-item-label,
+.p-menu-item.danger .p-menu-item-icon,
+.p-contextmenu-item.danger .p-contextmenu-item-label,
+.p-contextmenu-item.danger .p-contextmenu-item-icon {
+  color: var(--app-error-color);
+}
+
+.p-menu-item.checked .p-menu-item-link::after {
+  content: '\F26E';
+  font-family: bootstrap-icons;
+  margin-left: auto;
+  color: var(--p-primary-color);
+}
+
+.p-menu .p-menu-submenu-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--p-text-muted-color);
+  padding: 6px 10px 2px;
+}
+
+.dialog-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+
+  > label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--p-text-muted-color);
+  }
+}
+
+.name-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.field-error {
+  color: var(--app-error-color);
+  font-size: 12px;
+}
+
+.w-full {
+  width: 100%;
+}

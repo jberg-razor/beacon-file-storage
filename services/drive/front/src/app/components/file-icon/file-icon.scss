@@ -1,0 +1,25 @@
+// RazorX2 Proprietary. ©2026 RazorX2. Use and disclosure are subject to the RazorX2 Master Software
+// License Agreement, with all rights reserved except as expressly granted therein. See LICENSE.
+
+:host {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+img {
+  width: 100%;
+  height: 100%;
+}
+
+.folder {
+  color: var(--app-folder);
+  font-size: calc(var(--ficon-size) * 0.96);
+  line-height: 1;
+}
+
+.zip {
+  color: var(--app-folder-shade);
+  font-size: calc(var(--ficon-size) * 0.9);
+  line-height: 1;
+}

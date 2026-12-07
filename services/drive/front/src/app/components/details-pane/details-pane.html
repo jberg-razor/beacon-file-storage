@@ -1,0 +1,211 @@
+@if (multiple()) {
+  <div class="pane-head">
+    <i class="bi bi-files pane-multi-icon"></i>
+    <div class="grow">
+      <h2>{{ plural(items().length, 'item') }} selected</h2>
+      <div class="muted small">{{ formatSize(totalSize()) }}</div>
+    </div>
+    <ng-container [ngTemplateOutlet]="closeButton" />
+  </div>
+  <div class="pane-actions column">
+    <p-button
+      variant="outlined"
+      severity="secondary"
+      icon="bi bi-download"
+      [label]="'Download ' + plural(items().length, 'item')"
+      (onClick)="actions.download(items())"
+    />
+    @if (aiEnabled() && !inRecycleBin()) {
+      <p-button variant="outlined" severity="secondary" (onClick)="askBeacon.emit()">
+        <i class="bi bi-stars primary-color"></i><span>Ask Beacon about these files</span>
+      </p-button>
+    }
+  </div>
+} @else if (subject(); as item) {
+  <div class="pane-head">
+    <app-file-icon [kind]="item.kind" [extension]="item.extension" [size]="22" />
+    <div class="grow pane-title">
+      <h2>{{ item.name }}</h2>
+      <div class="muted small">{{ typeLabel(item) }}</div>
+    </div>
+    <ng-container [ngTemplateOutlet]="closeButton" />
+  </div>
+  <div class="pane-preview">
+    <app-file-icon [kind]="item.kind" [extension]="item.extension" [size]="72" />
+  </div>
+  @if (!inRecycleBin()) {
+    <div class="pane-actions">
+      @if (item.kind === 'file') {
+        <p-button
+          variant="outlined"
+          severity="secondary"
+          size="small"
+          icon="bi bi-box-arrow-up-right"
+          label="Open"
+          (onClick)="actions.open(item)"
+        />
+        @if (actions.canEdit(item)) {
+          <p-button
+            variant="outlined"
+            severity="secondary"
+            size="small"
+            icon="bi bi-pencil-square"
+            label="Edit"
+            (onClick)="actions.edit(item)"
+          />
+        }
+      }
+      <p-button
+        variant="outlined"
+        severity="secondary"
+        size="small"
+        (onClick)="actions.toggleStar([item])"
+      >
+        <i
+          class="bi"
+          [class.bi-star-fill]="item.starred"
+          [class.star]="item.starred"
+          [class.bi-star]="!item.starred"
+        ></i
+        ><span>{{ item.starred ? 'Starred' : 'Star' }}</span>
+      </p-button>
+      @if (aiEnabled()) {
+        <p-button variant="outlined" severity="secondary" size="small" (onClick)="askBeacon.emit()">
+          <i class="bi bi-stars primary-color"></i><span>Ask Beacon</span>
+        </p-button>
+      }
+    </div>
+  }
+  <div class="pane-tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === 'details'"
+      (click)="tab.set('details')"
+    >
+      Details
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === 'activity'"
+      (click)="tab.set('activity')"
+    >
+      Activity
+    </button>
+  </div>
+  @if (tab() === 'details') {
+    <dl class="props" role="tabpanel">
+      <dt>Type</dt>
+      <dd>{{ typeLabel(item) }}</dd>
+      <dt>Size</dt>
+      <dd>
+        @if (item.kind === 'folder') {
+          @if (details()?.folderStats; as stats) {
+            {{ formatSize(stats.totalBytes) }} · {{ plural(stats.fileCount, 'file') }},
+            {{ plural(stats.folderCount, 'folder') }}
+          } @else {
+            …
+          }
+        } @else {
+          {{ formatSize(item.sizeBytes) }}
+        }
+      </dd>
+      @if (details()) {
+        <dt>Location</dt>
+        <dd>{{ location() }}</dd>
+      }
+      <dt>Modified</dt>
+      <dd>{{ formatDate(item.modifiedAt) }} by {{ item.modifiedBy.displayName }}</dd>
+      <dt>Created</dt>
+      <dd>{{ formatDate(item.createdAt) }} by {{ item.createdBy.displayName }}</dd>
+      @if (item.deletedAt) {
+        <dt>Deleted</dt>
+        <dd>{{ formatDate(item.deletedAt) }}</dd>
+      }
+      @if (item.kind === 'file') {
+        <dt>Version</dt>
+        <dd>{{ item.version }}</dd>
+      }
+      <dt><label for="pane-marking">Marking</label></dt>
+      <dd>
+        @if (inRecycleBin()) {
+          @if (item.marking) {
+            <span class="badge cui">{{ item.marking }}</span>
+          } @else {
+            <span class="muted">None</span>
+          }
+        } @else {
+          <p-select
+            inputId="pane-marking"
+            size="small"
+            appendTo="body"
+            [options]="markingOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="item.marking"
+            (ngModelChange)="changeMarking(item, $event)"
+          />
+        }
+      </dd>
+      @if (item.kind === 'file') {
+        <dt>Indexed</dt>
+        <dd>
+          <span class="badge" [class.ok]="item.indexStatus === 'indexed'">
+            @if (item.indexStatus === 'indexed') {
+              <i class="bi bi-check2"></i>
+            }
+            {{ indexLabel(item) }}
+          </span>
+        </dd>
+      }
+    </dl>
+  } @else {
+    @if (activity(); as entries) {
+      @if (entries.length === 0) {
+        <div class="empty small">No activity recorded yet.</div>
+      }
+      <ul class="activity" role="tabpanel">
+        @for (entry of entries; track entry.id) {
+          <li>
+            <span class="avatar sm" aria-hidden="true">{{
+              entry.actor.displayName.charAt(0)
+            }}</span>
+            <div>
+              <div>
+                <strong>{{ entry.actor.displayName }}</strong> {{ describeActivity(entry.action) }}
+                @if (entry.detail) {
+                  <span class="muted">({{ entry.detail }})</span>
+                }
+              </div>
+              <div class="when">{{ formatDate(entry.createdAt) }}</div>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="empty small">Loading…</div>
+    }
+  }
+} @else {
+  <div class="pane-head">
+    <span class="grow"></span>
+    <ng-container [ngTemplateOutlet]="closeButton" />
+  </div>
+  <div class="empty">
+    <i class="bi bi-info-circle"></i>
+    Select a file or folder to see its details.
+  </div>
+}
+
+<ng-template #closeButton>
+  <p-button
+    variant="text"
+    severity="secondary"
+    size="small"
+    icon="bi bi-x-lg"
+    ariaLabel="Close the details pane"
+    pTooltip="Close"
+    (onClick)="closed.emit()"
+  />
+</ng-template>

@@ -1,0 +1,69 @@
+version: "3"
+
+includes:
+  pre-commit:
+    taskfile: ../../pre-commit.yml
+    internal: true
+
+  drive:server:
+    taskfile: ./server.yml
+    internal: true
+
+tasks:
+  init:
+    dir: "{{.ROOT_DIR}}/services/drive/front"
+    desc: Init Front
+    cmd: npm install --no-save --no-fund --no-audit
+
+  generate:
+    desc: Generate the front-end API client from server/dist/swagger.json
+    # The server must have generated its swagger.json first, or a clean checkout fails with
+    # "spec file is not found".
+    dir: "{{.ROOT_DIR}}/services/drive/front"
+    cmds:
+      - task: drive:server:generate
+      - npm run generate
+
+  start:
+    dir: "{{.ROOT_DIR}}/services/drive/front"
+    desc: Start Front on :4200, proxying /api to the Server on :3100
+    deps: [drive:server:generate]
+    cmd: npm run start
+
+  build:
+    dir: "{{.ROOT_DIR}}/services/drive/front"
+    desc: Build Front
+    run: once
+    deps: [drive:server:generate]
+    cmd: npm run build
+
+  clean:
+    dir: "{{.ROOT_DIR}}/services/drive/front"
+    desc: Clean Front build artifacts
+    cmd: npm run clean
+
+  test:
+    dir: "{{.ROOT_DIR}}/services/drive/front"
+    desc: Test Front
+    cmd: npm test
+
+  pre-commit:
+    desc: Run pre-commit checks for the Front
+    cmds:
+      - task: drive:server:generate
+      - task: pre-commit:run
+        vars:
+          COMPONENT: front
+          COMPONENT_DIR: services/drive/front
+
+  format:
+    dir: "{{.ROOT_DIR}}/services/drive/front"
+    desc: Format Front code
+    cmds:
+      - npm run lint:fix
+      - npm run format
+
+  docker:build:
+    dir: "{{.ROOT_DIR}}"
+    desc: Build the Front (nginx + SPA) Docker image locally as beaconai-drive-front:local
+    cmd: docker build -f services/drive/front/Dockerfile -t beaconai-drive-front:local .

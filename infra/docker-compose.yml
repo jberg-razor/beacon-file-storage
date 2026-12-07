@@ -1,0 +1,43 @@
+# Local development infrastructure for Beacon Drive. Started by `task infra:start`; the Drive
+# server and front run on the host (or in the dev container) against these.
+#
+# Ports avoid the ones rag-in-a-box's own stack binds, so both can run side by side:
+# Postgres is on 5433, not 5432.
+services:
+  postgres:
+    image: postgres:18.1
+    restart: unless-stopped
+    hostname: postgres
+    environment:
+      - POSTGRES_DB=drive
+      - POSTGRES_USER=beaconai
+      - POSTGRES_PASSWORD=beaconai
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beaconai -d drive || exit 1"]
+      interval: 10s
+      start_period: 20s
+
+  # Model server for Ask Beacon. Profile-gated: skip it when you already run Ollama on the host
+  # (`task infra:start` adds it only when nothing answers on :11434). Shares the `ollama` volume
+  # with rag-in-a-box, so models pulled for either are reused.
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:0.40.14
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama/models
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      start_period: 30s
+
+volumes:
+  postgres-data:
+  ollama:
+    name: ollama

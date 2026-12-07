@@ -1,0 +1,160 @@
+// RazorX2 Proprietary. ©2026 RazorX2. Use and disclosure are subject to the RazorX2 Master Software
+// License Agreement, with all rights reserved except as expressly granted therein. See LICENSE.
+
+// Brand theming, as in BeaconAI's front. The surface and primary palettes are set in the PrimeNG
+// preset (theme/brand-preset.ts) and feed Aura's semantic tokens; this file carries only what the
+// palette cannot express: app colors, the drive's Explorer colors and the button tokens.
+html:root {
+  --sidebar-width: 264px;
+  --app-warning-color: #854d0e;
+  --app-warning-soft: #fefce8;
+  --app-error-color: var(--p-red-500);
+  --app-error-soft: #fef2f2;
+  --p-dialog-footer-padding: 10px 20px;
+
+  // ----- light mode -----
+  --surface-ground: #ffffff;
+  --sidebar-ground: #f5f8f8;
+  --p-highlight-background: #effbf9;
+  --app-title-color: #36927a;
+  --app-text-strong: #0c191d;
+  --app-primary-strong: #04515e;
+  --app-faint: #8fa6a7;
+  --app-border-strong: #c2d1d1;
+  --app-selected: #def4f2;
+  --app-selected-border: #5d9da0;
+  --app-callout: #e9f4f2;
+  --app-emphasis: #b8e6e1;
+  --app-user-bubble: #e9f4f2;
+  // Explorer-yellow folders: a deliberate familiarity cue for Windows users.
+  --app-folder: #e0a33a;
+  --app-folder-shade: #c98a22;
+  --app-cui-color: #502b85;
+  --app-cui-border: #8f6cc4;
+  --app-cui-background: #f3eefb;
+  --app-shadow: 0 8px 28px rgba(12, 25, 29, 0.14);
+  --app-shadow-sm: 0 2px 8px rgba(12, 25, 29, 0.08);
+  --app-btn-bg: #30856f;
+  --app-btn-text: #b8e6e1;
+  --app-btn-hover-bg: #36927a;
+  --p-divider-border-color: #6c8788;
+
+  // primary button: filled (default severity)
+  --p-button-primary-background: #30856f;
+  --p-button-primary-border-color: #30856f;
+  --p-button-primary-color: #b8e6e1;
+  --p-button-primary-hover-background: #36927a;
+  --p-button-primary-hover-border-color: #36927a;
+  --p-button-primary-hover-color: #ffffff;
+  --p-button-primary-active-background: #ffffff;
+  --p-button-primary-active-border-color: #ffffff;
+  --p-button-primary-active-color: #49a98d;
+  --p-button-primary-focus-ring-color: #5d9da0;
+
+  // secondary button: text variant + severity="secondary"
+  --p-button-text-secondary-color: #2e3f40;
+  --p-button-text-secondary-hover-background: #eaf0f0;
+  --p-button-text-secondary-hover-color: #04515e;
+  --p-button-text-secondary-active-background: #def4f2;
+  --p-button-text-secondary-active-color: #04515e;
+  --p-button-secondary-focus-ring-color: #5d9da0;
+
+  // sidebar button: text variant + severity="contrast"
+  --p-button-text-contrast-color: #0c191d;
+  --p-button-text-contrast-hover-background: #ffffff;
+  --p-button-text-contrast-hover-color: #04515e;
+  --p-button-text-contrast-active-background: #36927a;
+  --p-button-text-contrast-active-color: #ffffff;
+  --p-button-contrast-focus-ring-color: #5d9da0;
+
+  --p-button-focus-ring-width: 2px;
+
+  &.app-dark {
+    --surface-ground: #0c191d;
+    --sidebar-ground: #15262a;
+    --p-highlight-background: rgba(73, 169, 141, 0.14);
+    --app-warning-color: #fbbf24;
+    --app-warning-soft: #2a2110;
+    --app-error-soft: #2a1414;
+    --app-title-color: #49a98d;
+    --app-text-strong: #ffffff;
+    --app-primary-strong: #90ecc4;
+    --app-faint: #6c8788;
+    --app-border-strong: #3a575b;
+    --app-selected: #15443d;
+    --app-selected-border: #36927a;
+    --app-callout: #012930;
+    --app-emphasis: #15443d;
+    --app-user-bubble: #15443d;
+    --app-cui-color: #d3c2f0;
+    --app-cui-border: #6c4ea0;
+    --app-cui-background: #241a35;
+    --app-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    --app-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --app-btn-bg: #36927a;
+    --app-btn-hover-bg: #49a98d;
+
+    --p-button-primary-background: #36927a;
+    --p-button-primary-border-color: #36927a;
+    --p-button-primary-color: #b8e6e1;
+    --p-button-primary-hover-background: #49a98d;
+    --p-button-primary-hover-border-color: #49a98d;
+    --p-button-primary-hover-color: #ffffff;
+    --p-button-primary-active-background: #5bc0a0;
+    --p-button-primary-active-border-color: #5bc0a0;
+    --p-button-primary-active-color: #ffffff;
+
+    --p-button-text-secondary-color: #e2ecec;
+    --p-button-text-secondary-hover-background: #1b3034;
+    --p-button-text-secondary-hover-color: #90ecc4;
+    --p-button-text-secondary-active-background: #15443d;
+    --p-button-text-secondary-active-color: #e9f9f2;
+
+    --p-button-text-contrast-color: #e2ecec;
+    --p-button-text-contrast-hover-background: #274045;
+    --p-button-text-contrast-hover-color: var(--p-button-primary-color);
+    --p-button-text-contrast-active-background: #36927a;
+    --p-button-text-contrast-active-color: #ffffff;
+  }
+}
+
+// The text variant reuses one color token for every state, so the brand's hover and active text
+// colors are set here. The leading .p-button outranks PrimeNG's runtime-injected rules.
+.p-button.p-button-text.p-button-secondary:not(:disabled):hover {
+  color: var(--p-button-text-secondary-hover-color);
+}
+
+.p-button.p-button-text.p-button-secondary:not(:disabled):active {
+  color: var(--p-button-text-secondary-active-color);
+}
+
+.p-button.p-button-text.p-button-contrast:not(:disabled):hover {
+  color: var(--p-button-text-contrast-hover-color);
+}
+
+.p-button.p-button-text.p-button-contrast:not(:disabled):active {
+  color: var(--p-button-text-contrast-active-color);
+}
+
+// Disabled command-bar buttons fade like Explorer's instead of taking a filled background.
+.p-button.p-button-text:disabled,
+.p-button.p-button-text.p-disabled {
+  opacity: 0.4;
+  background: transparent;
+  border-color: transparent;
+}
+
+.p-button:not(.p-button-text):not(.p-button-outlined):disabled,
+.p-button:not(.p-button-text):not(.p-button-outlined).p-disabled {
+  opacity: 1;
+  background: #e2ecec;
+  border-color: #e2ecec;
+  color: #6c8788;
+}
+
+.app-dark .p-button:not(.p-button-text):not(.p-button-outlined):disabled,
+.app-dark .p-button:not(.p-button-text):not(.p-button-outlined).p-disabled {
+  background: #274045;
+  border-color: #274045;
+  color: #6c8688;
+}

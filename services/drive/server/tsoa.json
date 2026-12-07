@@ -1,0 +1,22 @@
+{
+  "entryFile": "src/main.ts",
+  "noImplicitAdditionalProperties": "throw-on-extras",
+  "controllerPathGlobs": ["src/**/*Controller.ts"],
+  "spec": {
+    "outputDirectory": "dist",
+    "specVersion": 3,
+    "spec": {
+      "info": {
+        "title": "Beacon Drive API",
+        "description": "Folders, files, versions and Ask Beacon for Beacon Drive",
+        "version": "0.0.0"
+      }
+    }
+  },
+  "routes": {
+    "routesDir": "dist",
+    "iocModule": "src/ioc",
+    "authenticationModule": "src/authentication",
+    "esm": true
+  }
+}

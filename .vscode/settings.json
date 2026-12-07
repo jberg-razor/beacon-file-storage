@@ -1,0 +1,23 @@
+{
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "eslint.workingDirectories": [
+    "services/drive/server",
+    "services/drive/front"
+  ],
+  "cSpell.words": [
+    "beaconai",
+    "dompurify",
+    "envsubst",
+    "mammoth",
+    "maximizable",
+    "ollama",
+    "primeng",
+    "primeuix",
+    "tsoa",
+    "tsquery",
+    "tsvector",
+    "unpdf",
+    "WOPI"
+  ]
+}

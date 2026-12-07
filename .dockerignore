@@ -1,0 +1,26 @@
+# Dependencies (reinstalled in Docker via npm ci)
+**/node_modules/
+
+# Build output (rebuilt in Docker)
+**/dist/
+**/.angular/
+
+# Git
+.git/
+.gitignore
+
+# IDE and tooling
+.vscode/
+.idea/
+.claude/
+.devcontainer/
+.task/
+
+# Local working material and data
+.plans/
+.data/
+**/.env
+
+# OS files
+.DS_Store
+Thumbs.db

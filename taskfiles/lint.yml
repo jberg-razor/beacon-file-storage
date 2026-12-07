@@ -1,0 +1,20 @@
+version: "3"
+
+tasks:
+  headers:
+    desc: Check that every first-party source file starts with the RazorX2 proprietary legend
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - node scripts/source-headers.mjs --check
+
+  headers:fix:
+    desc: Add the RazorX2 proprietary legend to every first-party source file that lacks it
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - node scripts/source-headers.mjs --fix
+
+  yaml:
+    desc: Lint the YAML files (Taskfiles, compose files)
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - yamllint -d relaxed Taskfile.yml taskfiles infra
